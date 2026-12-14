@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пиксель - Авторизация</title>
+    <link rel="icon" href="icon.ico">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <section id="loginScreen" class="screen">
+        <form id="loginForm" class="login-panel" autocomplete="off">
+            <img class="login-logo" src="logo.png" alt="Пиксель">
+            <h1 class="login-title">Авторизация</h1>
+            <label for="loginInput">Логин</label>
+            <input id="loginInput" type="text" maxlength="50">
+            <label for="passwordInput">Пароль</label>
+            <input id="passwordInput" type="password" maxlength="50">
+            <div class="button-row">
+                <button type="submit">Войти</button>
+                <button type="button" id="guestButton">Войти как гость</button>
+            </div>
+        </form>
+    </section>
+
+    <section id="productsScreen" class="screen" hidden>
+        <header class="header">
+            <img class="header-logo" src="logo.png" alt="Пиксель">
+            <h1 class="header-title">Список товаров</h1>
+            <button type="button" id="logoutButton">Выйти</button>
+            <span id="userName" class="header-user"></span>
+        </header>
+        <main id="productList" class="product-list"></main>
+    </section>
+
+    <div id="messageOverlay" class="overlay" hidden>
+        <div class="message-box" role="alertdialog" aria-modal="true" aria-labelledby="messageTitle"
+            aria-describedby="messageText">
+            <div class="message-header">
+                <span id="messageIcon" class="message-icon"></span>
+                <span id="messageTitle" class="message-title"></span>
+            </div>
+            <p id="messageText" class="message-text"></p>
+            <button type="button" id="messageButton">OK</button>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>

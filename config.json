@@ -1,0 +1,4 @@
+{
+  "port": 3000,
+  "connectionString": "Driver={ODBC Driver 18 for SQL Server};Server=DETLAPC\\MSSQLSERVER01;Database=Pixel;Trusted_Connection=Yes;TrustServerCertificate=Yes;"
+}

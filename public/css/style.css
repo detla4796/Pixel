@@ -1,0 +1,209 @@
+:root {
+  --background-color: #F2F7FA;
+  --accent-color: #245C78;
+  --text-color: #000000;
+  --big-discount-color: #D9EAD3;
+  --out-of-stock-color: #D9D9D9;
+  --old-price-color: #C00000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: Arial, sans-serif;
+  font-size: 12pt;
+}
+
+h1 {
+  margin: 0;
+  font-size: 14pt;
+  font-weight: bold;
+}
+
+button {
+  padding: 8px 20px;
+  border: none;
+  background-color: var(--accent-color);
+  color: #FFFFFF;
+  font-family: Arial, sans-serif;
+  font-size: 12pt;
+  cursor: pointer;
+}
+
+input {
+  padding: 8px;
+  border: 1px solid var(--accent-color);
+  font-family: Arial, sans-serif;
+  font-size: 12pt;
+}
+
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 420px;
+  margin: 48px auto;
+  padding: 24px;
+  border: 1px solid var(--accent-color);
+}
+
+.login-logo {
+  align-self: center;
+  width: 320px;
+  height: auto;
+}
+
+.login-title {
+  margin: 8px 0;
+  text-align: center;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.button-row button {
+  flex: 1;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 2px solid var(--accent-color);
+}
+
+.header-logo {
+  height: 44px;
+  width: auto;
+}
+
+.header-title {
+  flex: 1;
+}
+
+.header-user {
+  font-weight: bold;
+}
+
+.product-list {
+  padding: 16px 24px;
+}
+
+.product-card {
+  display: grid;
+  grid-template-columns: 300px 1fr 200px;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--accent-color);
+}
+
+.product-card-big-discount {
+  background-color: var(--big-discount-color);
+}
+
+.product-card-out-of-stock {
+  background-color: var(--out-of-stock-color);
+}
+
+.product-photo-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px;
+  height: 200px;
+}
+
+.product-photo {
+  max-width: 300px;
+  max-height: 200px;
+}
+
+.product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.product-title {
+  font-size: 14pt;
+  font-weight: bold;
+}
+
+.product-old-price {
+  color: var(--old-price-color);
+  text-decoration: line-through;
+}
+
+.product-final-price {
+  color: var(--text-color);
+}
+
+.product-discount-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.product-discount-value {
+  font-size: 14pt;
+  font-weight: bold;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.message-box {
+  width: 440px;
+  padding: 20px;
+  border: 1px solid var(--accent-color);
+  background-color: var(--background-color);
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.message-icon {
+  color: var(--accent-color);
+  font-size: 20pt;
+}
+
+.message-title {
+  font-size: 14pt;
+  font-weight: bold;
+}
+
+.message-text {
+  margin: 0 0 16px;
+}
+
+#messageButton {
+  display: block;
+  margin-left: auto;
+}
