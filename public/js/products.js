@@ -12,8 +12,52 @@ const discountFormat = new Intl.NumberFormat("ru-RU", {
   maximumFractionDigits: 2,
 });
 
+const discountRanges = {
+  all: () => true,
+  low: (discount) => discount < 10,
+  middle: (discount) => discount >= 10 && discount < 20,
+  high: (discount) => discount >= 20,
+};
+
+const sorters = {
+  "": null,
+  "price-asc": (a, b) => a.price - b.price,
+  "price-desc": (a, b) => b.price - a.price,
+  "stock-asc": (a, b) => a.stockQuantity - b.stockQuantity,
+  "stock-desc": (a, b) => b.stockQuantity - a.stockQuantity,
+};
+
 const productList = document.getElementById("productList");
+const toolbar = document.getElementById("toolbar");
+const searchInput = document.getElementById("searchInput");
+const sortSelect = document.getElementById("sortSelect");
+const discountFilter = document.getElementById("discountFilter");
+const addProductButton = document.getElementById("addProductButton");
+
+let allProducts = [];
+let canEdit = false;
+let onProductSelected = null;
 let lastLoadId = 0;
+
+export function initProducts(handlers) {
+  onProductSelected = handlers.onProductSelected;
+  searchInput.addEventListener("input", renderProducts);
+  sortSelect.addEventListener("change", renderProducts);
+  discountFilter.addEventListener("change", renderProducts);
+  addProductButton.addEventListener("click", handlers.onAddProduct);
+}
+
+export function configureToolbar(roleInterface) {
+  canEdit = roleInterface.canEdit;
+  toolbar.hidden = !roleInterface.canSearch;
+  addProductButton.hidden = !roleInterface.canEdit;
+}
+
+export function resetToolbar() {
+  searchInput.value = "";
+  sortSelect.value = "";
+  discountFilter.value = "all";
+}
 
 function createElement(tagName, className, text) {
   const element = document.createElement(tagName);
@@ -105,11 +149,14 @@ function createDiscountArea(product) {
 
 function createProductCard(product) {
   const card = createElement("article", "product-card");
-  // серый цвет остатка приоритетнее цвета скидки
   if (product.stockQuantity <= 0) {
     card.classList.add("product-card-out-of-stock");
   } else if (product.discount > bigDiscountThreshold) {
     card.classList.add("product-card-big-discount");
+  }
+  if (canEdit) {
+    card.classList.add("product-card-clickable");
+    card.addEventListener("click", () => onProductSelected(product.id));
   }
   card.append(
     createPhotoArea(product),
@@ -119,8 +166,45 @@ function createProductCard(product) {
   return card;
 }
 
+function matchesSearch(product, words) {
+  const text = [
+    product.article,
+    product.name,
+    product.category,
+    product.description,
+    product.manufacturer,
+    product.supplier,
+    product.unit,
+  ]
+    .join(" ")
+    .toLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
+function getVisibleProducts() {
+  const words = searchInput.value
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word !== "");
+  const inRange = discountRanges[discountFilter.value];
+  const visible = allProducts.filter(
+    (product) => matchesSearch(product, words) && inRange(product.discount),
+  );
+  const sorter = sorters[sortSelect.value];
+  if (sorter !== null) {
+    visible.sort(sorter);
+  }
+  return visible;
+}
+
+function renderProducts() {
+  productList.replaceChildren(...getVisibleProducts().map(createProductCard));
+}
+
 export function clearProducts() {
   lastLoadId += 1;
+  allProducts = [];
   productList.replaceChildren();
 }
 
@@ -130,7 +214,8 @@ export async function showProducts() {
   try {
     const products = await getProducts();
     if (loadId === lastLoadId) {
-      productList.append(...products.map(createProductCard));
+      allProducts = products;
+      renderProducts();
     }
   } catch (error) {
     if (loadId === lastLoadId) {

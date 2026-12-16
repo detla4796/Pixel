@@ -30,9 +30,100 @@
             <img class="header-logo" src="logo.png" alt="Пиксель">
             <h1 class="header-title">Список товаров</h1>
             <button type="button" id="logoutButton">Выйти</button>
-            <span id="userName" class="header-user"></span>
+            <span class="header-user"></span>
         </header>
+        <section id="toolbar" class="toolbar" hidden>
+            <label>Поиск
+                <input id="searchInput" type="text" class="search-input">
+            </label>
+            <label>Сортировка
+                <select id="sortSelect">
+                    <option value="">Без сортировки</option>
+                    <option value="price-asc">Цена по возрастанию</option>
+                    <option value="price-desc">Цена по убыванию</option>
+                    <option value="stock-asc">Количество на складе по возрастанию</option>
+                    <option value="stock-desc">Количество на складе по убыванию</option>
+                </select>
+            </label>
+            <label>Скидка
+                <select id="discountFilter">
+                    <option value="all">Все диапазоны</option>
+                    <option value="low">0–9,99%</option>
+                    <option value="middle">10–19,99%</option>
+                    <option value="high">20% и более</option>
+                </select>
+            </label>
+            <button type="button" id="addProductButton" hidden>Добавить товар</button>
+        </section>
         <main id="productList" class="product-list"></main>
+    </section>
+
+    <section id="productFormScreen" class="screen" hidden>
+        <header class="header">
+            <img class="header-logo" src="logo.png" alt="Пиксель">
+            <h1 id="productFormTitle" class="header-title">Добавление товара</h1>
+            <button type="button" id="productFormBackButton">Назад</button>
+            <span class="header-user"></span>
+        </header>
+        <form id="productForm" class="product-form" novalidate autocomplete="off">
+            <div class="form-photo">
+                <div class="product-photo-area form-photo-area">
+                    <img id="formPhoto" class="product-photo" alt="Фото товара">
+                </div>
+                <input id="photoInput" type="file" accept="image/*" hidden>
+                <button type="button" id="choosePhotoButton">Выбрать фото</button>
+            </div>
+            <div class="form-fields">
+                <div id="idRow" class="form-row">
+                    <label for="idInput">ID</label>
+                    <input id="idInput" type="text" readonly>
+                </div>
+                <div class="form-row">
+                    <label for="articleInput">Артикул</label>
+                    <input id="articleInput" type="text" maxlength="20">
+                </div>
+                <div class="form-row">
+                    <label for="nameInput">Наименование</label>
+                    <input id="nameInput" type="text" maxlength="100">
+                </div>
+                <div class="form-row">
+                    <label for="categorySelect">Категория</label>
+                    <select id="categorySelect"></select>
+                </div>
+                <div class="form-row">
+                    <label for="descriptionInput">Описание</label>
+                    <textarea id="descriptionInput" rows="4" maxlength="500"></textarea>
+                </div>
+                <div class="form-row">
+                    <label for="manufacturerInput">Производитель</label>
+                    <input id="manufacturerInput" type="text" maxlength="100">
+                </div>
+                <div class="form-row">
+                    <label for="supplierSelect">Поставщик</label>
+                    <select id="supplierSelect"></select>
+                </div>
+                <div class="form-row">
+                    <label for="priceInput">Цена, руб.</label>
+                    <input id="priceInput" type="text" inputmode="decimal">
+                </div>
+                <div class="form-row">
+                    <label for="unitInput">Единица измерения</label>
+                    <input id="unitInput" type="text" maxlength="20">
+                </div>
+                <div class="form-row">
+                    <label for="stockInput">Количество на складе</label>
+                    <input id="stockInput" type="text" inputmode="numeric">
+                </div>
+                <div class="form-row">
+                    <label for="discountInput">Действующая скидка, %</label>
+                    <input id="discountInput" type="text" inputmode="decimal">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="saveProductButton">Сохранить</button>
+                    <button type="button" id="deleteProductButton">Удалить</button>
+                </div>
+            </div>
+        </form>
     </section>
 
     <div id="messageOverlay" class="overlay" hidden>
@@ -43,7 +134,10 @@
                 <span id="messageTitle" class="message-title"></span>
             </div>
             <p id="messageText" class="message-text"></p>
-            <button type="button" id="messageButton">OK</button>
+            <div class="message-buttons">
+                <button type="button" id="messageButton">OK</button>
+                <button type="button" id="messageCancelButton">Отмена</button>
+            </div>
         </div>
     </div>
 

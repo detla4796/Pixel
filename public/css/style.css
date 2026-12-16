@@ -203,7 +203,88 @@ input {
   margin: 0 0 16px;
 }
 
-#messageButton {
-  display: block;
-  margin-left: auto;
+select,
+textarea {
+  padding: 8px;
+  border: 1px solid var(--accent-color);
+  background-color: #FFFFFF;
+  color: var(--text-color);
+  font-family: Arial, sans-serif;
+  font-size: 12pt;
+}
+
+input[readonly] {
+  background-color: var(--out-of-stock-color);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--accent-color);
+}
+
+.toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.search-input {
+  width: 320px;
+}
+
+.product-card-clickable {
+  cursor: pointer;
+}
+
+.product-form {
+  display: flex;
+  gap: 24px;
+  padding: 16px 24px;
+}
+
+.form-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 300px;
+}
+
+.form-photo-area {
+  border: 1px solid var(--accent-color);
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-row textarea {
+  resize: vertical;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.message-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
