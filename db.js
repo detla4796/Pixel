@@ -293,6 +293,162 @@ async function isPhotoUsed(photoPath) {
   return Number(result.recordset[0].Total) > 0;
 }
 
+const orderSelect = `
+  select
+    o.OrderId, o.OrderArticle, o.StatusId, s.StatusName, p.Address,
+    convert(char(10), o.OrderDate, 23) as OrderDate,
+    convert(char(10), o.IssueDate, 23) as IssueDate
+  from Orders o
+  join OrderStatuses s on s.StatusId = o.StatusId
+  join PickupPoints p on p.PickupPointId = o.PickupPointId
+`;
+
+function toOrder(row) {
+  return {
+    id: Number(row.OrderId),
+    article: row.OrderArticle,
+    statusId: Number(row.StatusId),
+    status: row.StatusName,
+    address: row.Address,
+    orderDate: row.OrderDate,
+    issueDate: row.IssueDate,
+  };
+}
+
+async function getOrders() {
+  const pool = await getPool();
+  const result = await runQuery(
+    pool.request(),
+    `${orderSelect} order by o.OrderId`,
+  );
+  return result.recordset.map(toOrder);
+}
+
+async function getOrderById(id) {
+  const pool = await getPool();
+  const request = pool.request().input("id", sql.Int, id);
+  const result = await runQuery(
+    request,
+    `${orderSelect} where o.OrderId = @id`,
+  );
+  return result.recordset.length > 0 ? toOrder(result.recordset[0]) : null;
+}
+
+async function getOrderStatuses() {
+  const pool = await getPool();
+  const result = await runQuery(
+    pool.request(),
+    "select StatusId as id, StatusName as name from OrderStatuses order by StatusId",
+  );
+  return result.recordset.map(toLookupItem);
+}
+
+async function findOrCreatePickupPoint(transaction, address) {
+  const found = await runQuery(
+    new sql.Request(transaction).input("address", sql.NVarChar(200), address),
+    "select PickupPointId from PickupPoints where Address = @address",
+  );
+  if (found.recordset.length > 0) {
+    return Number(found.recordset[0].PickupPointId);
+  }
+  const inserted = await runQuery(
+    new sql.Request(transaction).input("address", sql.NVarChar(200), address),
+    "insert into PickupPoints (Address) output inserted.PickupPointId values (@address)",
+  );
+  return Number(inserted.recordset[0].PickupPointId);
+}
+
+async function assertOrderArticleFree(transaction, article, excludedId) {
+  const duplicate = await runQuery(
+    new sql.Request(transaction)
+      .input("article", sql.NVarChar(20), article)
+      .input("excludedId", sql.Int, excludedId),
+    "select 1 as Found from Orders where OrderArticle = @article and OrderId <> @excludedId",
+  );
+  if (duplicate.recordset.length > 0) {
+    throw new AppError(409, `Заказ с артикулом «${article}» уже существует.`);
+  }
+}
+
+function bindOrderFields(request, order, pickupPointId) {
+  return request
+    .input("article", sql.NVarChar(20), order.article)
+    .input("statusId", sql.Int, order.statusId)
+    .input("pickupPointId", sql.Int, pickupPointId)
+    .input("orderDate", sql.NVarChar(10), order.orderDate)
+    .input("issueDate", sql.NVarChar(10), order.issueDate);
+}
+
+async function createOrder(order) {
+  return inTransaction(async (transaction) => {
+    await assertOrderArticleFree(transaction, order.article, 0);
+    const pickupPointId = await findOrCreatePickupPoint(
+      transaction,
+      order.address,
+    );
+    const request = bindOrderFields(
+      new sql.Request(transaction),
+      order,
+      pickupPointId,
+    );
+    const result = await runQuery(
+      request,
+      `
+      insert into Orders (OrderArticle, StatusId, PickupPointId, OrderDate, IssueDate)
+      output inserted.OrderId
+      values (@article, @statusId, @pickupPointId, cast(@orderDate as date), cast(@issueDate as date))
+    `,
+    );
+    return Number(result.recordset[0].OrderId);
+  });
+}
+
+async function updateOrder(id, order) {
+  return inTransaction(async (transaction) => {
+    const found = await runQuery(
+      new sql.Request(transaction).input("id", sql.Int, id),
+      "select 1 as Found from Orders where OrderId = @id",
+    );
+    if (found.recordset.length === 0) {
+      throw new AppError(404, "Заказ не найден. Возможно, он был удалён.");
+    }
+    await assertOrderArticleFree(transaction, order.article, id);
+    const pickupPointId = await findOrCreatePickupPoint(
+      transaction,
+      order.address,
+    );
+    const request = bindOrderFields(
+      new sql.Request(transaction),
+      order,
+      pickupPointId,
+    ).input("id", sql.Int, id);
+    await runQuery(
+      request,
+      `
+      update Orders
+      set OrderArticle = @article, StatusId = @statusId, PickupPointId = @pickupPointId, OrderDate = cast(@orderDate as date), IssueDate = cast(@issueDate as date)
+      where OrderId = @id
+    `,
+    );
+  });
+}
+
+async function deleteOrder(id) {
+  return inTransaction(async (transaction) => {
+    const found = await runQuery(
+      new sql.Request(transaction).input("id", sql.Int, id),
+      "select 1 as Found from Orders where OrderId = @id",
+    );
+    if (found.recordset.length === 0) {
+      throw new AppError(404, "Заказ не найден.");
+    }
+    await runQuery(
+      new sql.Request(transaction).input("id", sql.Int, id),
+      "delete from Orders where OrderId = @id",
+    );
+  });
+}
+
 module.exports = {
   findUserByLogin,
   getProducts,
@@ -303,4 +459,10 @@ module.exports = {
   updateProduct,
   deleteProduct,
   isPhotoUsed,
+  getOrders,
+  getOrderById,
+  getOrderStatuses,
+  createOrder,
+  updateOrder,
+  deleteOrder,
 };

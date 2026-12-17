@@ -288,3 +288,24 @@ input[readonly] {
   justify-content: flex-end;
   gap: 12px;
 }
+
+.order-list {
+  padding: 16px 24px;
+}
+
+.order-card {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--accent-color);
+}
+
+.order-title {
+  font-weight: bold;
+}
+
+.order-issue-date {
+  text-align: right;
+}

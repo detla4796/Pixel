@@ -54,6 +54,7 @@
                 </select>
             </label>
             <button type="button" id="addProductButton" hidden>Добавить товар</button>
+            <button type="button" id="ordersButton" hidden>Заказы</button>
         </section>
         <main id="productList" class="product-list"></main>
     </section>
@@ -121,6 +122,56 @@
                 <div class="form-actions">
                     <button type="submit" id="saveProductButton">Сохранить</button>
                     <button type="button" id="deleteProductButton">Удалить</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section id="ordersScreen" class="screen" hidden>
+        <header class="header">
+            <img class="header-logo" src="logo.png" alt="Пиксель">
+            <h1 class="header-title">Заказы</h1>
+            <button type="button" id="ordersBackButton">Назад</button>
+            <span class="header-user"></span>
+        </header>
+        <section id="ordersToolbar" class="toolbar" hidden>
+            <button type="button" id="addOrderButton" hidden>Добавить заказ</button>
+        </section>
+        <main id="orderList" class="order-list"></main>
+    </section>
+
+    <section id="orderFormScreen" class="screen" hidden>
+        <header class="header">
+            <img class="header-logo" src="logo.png" alt="Пиксель">
+            <h1 id="orderFormTitle" class="header-title">Добавление заказа</h1>
+            <button type="button" id="orderFormBackButton">Назад</button>
+            <span class="header-user"></span>
+        </header>
+        <form id="orderForm" class="product-form" novalidate autocomplete="off">
+            <div class="form-fields">
+                <div class="form-row">
+                    <label for="orderArticleInput">Артикул заказа</label>
+                    <input id="orderArticleInput" type="text" maxlength="20">
+                </div>
+                <div class="form-row">
+                    <label for="orderStatusSelect">Статус заказа</label>
+                    <select id="orderStatusSelect"></select>
+                </div>
+                <div class="form-row">
+                    <label for="orderAddressInput">Адрес пункта выдачи</label>
+                    <input id="orderAddressInput" type="text" maxlength="200">
+                </div>
+                <div class="form-row">
+                    <label for="orderDateInput">Дата заказа</label>
+                    <input id="orderDateInput" type="date">
+                </div>
+                <div class="form-row">
+                    <label for="issueDateInput">Дата выдачи</label>
+                    <input id="issueDateInput" type="date">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="saveOrderButton">Сохранить</button>
+                    <button type="button" id="deleteOrderButton">Удалить</button>
                 </div>
             </div>
         </form>

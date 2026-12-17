@@ -58,3 +58,27 @@ export function updateProduct(id, product) {
 export function deleteProduct(id) {
   return request(`/api/products/${id}`, { method: "DELETE" });
 }
+
+export function getOrders() {
+  return request("/api/orders");
+}
+
+export function getOrder(id) {
+  return request(`/api/orders/${id}`);
+}
+
+export function getOrderStatuses() {
+  return request("/api/order-statuses");
+}
+
+export function createOrder(order) {
+  return sendJson("POST", "/api/orders", order);
+}
+
+export function updateOrder(id, order) {
+  return sendJson("PUT", `/api/orders/${id}`, order);
+}
+
+export function deleteOrder(id) {
+  return request(`/api/orders/${id}`, { method: "DELETE" });
+}

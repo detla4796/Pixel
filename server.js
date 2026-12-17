@@ -32,10 +32,10 @@ function sendError(response, error) {
   });
 }
 
-function parseId(value) {
+function parseId(value, subject = "товара") {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) {
-    throw new AppError(400, "Некорректный идентификатор товара.");
+    throw new AppError(400, `Некорректный идентификатор ${subject}.`);
   }
   return id;
 }
@@ -111,6 +111,46 @@ function parseProduct(body, isNew) {
     );
   }
   return product;
+}
+
+function parseDate(value, name) {
+  const text = String(value ?? "").trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (match === null) {
+    throw new AppError(
+      400,
+      `Поле «${name}» должно содержать дату в формате ГГГГ-ММ-ДД.`,
+    );
+  }
+  const date = new Date(
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+  );
+  const isReal =
+    date.getUTCFullYear() === Number(match[1]) &&
+    date.getUTCMonth() === Number(match[2]) - 1 &&
+    date.getUTCDate() === Number(match[3]);
+  if (!isReal || Number(match[1]) < 1900 || Number(match[1]) > 2999) {
+    throw new AppError(400, `В поле «${name}» указана несуществующая дата.`);
+  }
+  return text;
+}
+
+function parseOrder(body) {
+  const data = body ?? {};
+  const order = {
+    article: parseText(data.article, "Артикул заказа", 20),
+    statusId: Number(data.statusId),
+    address: parseText(data.address, "Адрес пункта выдачи", 200),
+    orderDate: parseDate(data.orderDate, "Дата заказа"),
+    issueDate: parseDate(data.issueDate, "Дата выдачи"),
+  };
+  if (!Number.isInteger(order.statusId) || order.statusId <= 0) {
+    throw new AppError(400, "Выберите статус заказа.");
+  }
+  if (order.issueDate < order.orderDate) {
+    throw new AppError(400, "Дата выдачи не может быть раньше даты заказа.");
+  }
+  return order;
 }
 
 async function removeUnusedPhoto(photoPath) {
@@ -224,6 +264,56 @@ app.delete(
   "/api/products/:id",
   handle(async (request, response) => {
     await db.deleteProduct(parseId(request.params.id));
+    response.status(204).end();
+  }),
+);
+
+app.get(
+  "/api/order-statuses",
+  handle(async (request, response) => {
+    response.json(await db.getOrderStatuses());
+  }),
+);
+
+app.get(
+  "/api/orders",
+  handle(async (request, response) => {
+    response.json(await db.getOrders());
+  }),
+);
+
+app.get(
+  "/api/orders/:id",
+  handle(async (request, response) => {
+    const order = await db.getOrderById(parseId(request.params.id, "заказа"));
+    if (order === null) {
+      throw new AppError(404, "Заказ не найден. Возможно, он был удалён.");
+    }
+    response.json(order);
+  }),
+);
+
+app.post(
+  "/api/orders",
+  handle(async (request, response) => {
+    const id = await db.createOrder(parseOrder(request.body));
+    response.status(201).json({ id });
+  }),
+);
+
+app.put(
+  "/api/orders/:id",
+  handle(async (request, response) => {
+    const id = parseId(request.params.id, "заказа");
+    await db.updateOrder(id, parseOrder(request.body));
+    response.json({ id });
+  }),
+);
+
+app.delete(
+  "/api/orders/:id",
+  handle(async (request, response) => {
+    await db.deleteOrder(parseId(request.params.id, "заказа"));
     response.status(204).end();
   }),
 );

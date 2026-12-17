@@ -33,6 +33,7 @@ const searchInput = document.getElementById("searchInput");
 const sortSelect = document.getElementById("sortSelect");
 const discountFilter = document.getElementById("discountFilter");
 const addProductButton = document.getElementById("addProductButton");
+const ordersButton = document.getElementById("ordersButton");
 
 let allProducts = [];
 let canEdit = false;
@@ -45,12 +46,14 @@ export function initProducts(handlers) {
   sortSelect.addEventListener("change", renderProducts);
   discountFilter.addEventListener("change", renderProducts);
   addProductButton.addEventListener("click", handlers.onAddProduct);
+  ordersButton.addEventListener("click", handlers.onOpenOrders);
 }
 
 export function configureToolbar(roleInterface) {
   canEdit = roleInterface.canEdit;
   toolbar.hidden = !roleInterface.canSearch;
   addProductButton.hidden = !roleInterface.canEdit;
+  ordersButton.hidden = !roleInterface.canViewOrders;
 }
 
 export function resetToolbar() {
